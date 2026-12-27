@@ -1,7 +1,7 @@
 /* Shared C ABI for `pkg/ui_desktop` (`namespace ui.desktop`).
  *
- * Implemented on macOS in `mac/desktop_mac.m` and stubbed (returning
- * `BLOOD_DESKTOP_ERR_UNSUPPORTED`) on Linux and Windows in `desktop_stub.c`.
+ * Linux file dialogs use GTK 3 when built with its headers. Call them
+ * and consume their results on the UI thread. Other Linux operations are stubs.
  * Blood validates inputs (including strict URL scheme filtering and embedded
  * NUL checks) before crossing FFI; the macOS implementation repeats length,
  * overflow, NUL, and scheme checks as defense-in-depth.

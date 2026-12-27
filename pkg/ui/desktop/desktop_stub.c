@@ -1,4 +1,4 @@
-/* Cross-platform stub for `pkg/ui_desktop` on Linux and Windows. */
+/* Linux desktop integration. Only file dialogs require GTK. */
 #include "desktop_abi.h"
 
 #include <stddef.h>
@@ -8,6 +8,9 @@ static void stub_clear_out(uint64_t *out_token, uint64_t *out_len) {
     if (out_len != NULL) *out_len = 0;
 }
 
+#if defined(__linux__) && defined(__ELF__) && __has_include(<gtk/gtk.h>)
+#include "linux/dialogs.h"
+#else
 int32_t blood_ui_desktop_open_files(
     const uint8_t *title, uint64_t title_len,
     const uint8_t *prompt, uint64_t prompt_len,
@@ -54,6 +57,8 @@ uint64_t blood_ui_desktop_result_copy(uint64_t token, uint8_t *out, uint64_t out
 void blood_ui_desktop_result_free(uint64_t token) {
     (void)token;
 }
+
+#endif
 
 int32_t blood_ui_desktop_set_dock_badge(uint32_t has_label, const uint8_t *label, uint64_t label_len) {
     (void)has_label;
