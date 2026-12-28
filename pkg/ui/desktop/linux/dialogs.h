@@ -4,7 +4,7 @@
 
 // Mirror the optional ELF library records used by ui/linux/ui_linux.h.
 static const char gtk_libs[] __attribute__((used, section(".blood.deplibs"), aligned(1))) =
-    "gtk-3\0gobject-2.0\0glib-2.0";
+    "gtk-3\0gdk-3\0gobject-2.0\0glib-2.0";
 
 static GHashTable *results;
 static guint next_key;
@@ -102,6 +102,8 @@ static int choose(gboolean save, const uint8_t *title, uint64_t nt, const uint8_
             g_string_free(data, TRUE);
     }
     gtk_widget_destroy(dialog);
+    // The caller resumes its own event loop and may never pump GTK again.
+    gdk_display_flush(gdk_display_get_default());
 
     return status;
 }

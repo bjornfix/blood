@@ -30,6 +30,21 @@ static gboolean respond(gpointer data) {
     return G_SOURCE_CONTINUE;
 }
 
+static gboolean close_picker(gpointer unused) {
+    (void)unused;
+    GList *windows = gtk_window_list_toplevels();
+    gboolean found = FALSE;
+    for (GList *i = windows; i; i = i->next) {
+        if (GTK_IS_FILE_CHOOSER_DIALOG(i->data) && gtk_widget_get_visible(i->data)) {
+            gtk_window_close(GTK_WINDOW(i->data));
+            found = TRUE;
+            break;
+        }
+    }
+    g_list_free(windows);
+    return !found;
+}
+
 int main(void) {
     gtk_init(NULL, NULL);
     uint64_t token, size;
@@ -61,6 +76,13 @@ int main(void) {
     assert(blood_ui_desktop_open_files(NULL, 0, NULL, 0, NULL, 0, NULL, 0, BLOOD_DESKTOP_OPEN_FILES,
                                        &token, &size) == BLOOD_DESKTOP_CANCELLED);
     assert(!token && !size);
+    for (int i = 0; i < 3; ++i) {
+        g_timeout_add(150, close_picker, NULL);
+        assert(blood_ui_desktop_open_files(NULL, 0, NULL, 0, NULL, 0, NULL, 0,
+                                           BLOOD_DESKTOP_OPEN_FILES, &token, &size) ==
+               BLOOD_DESKTOP_CANCELLED);
+        assert(!token && !size);
+    }
     rmdir(dir);
     g_free(dir);
     puts("Open, save, cancel, UTF-8, overwrite confirmation setting and result lifetime passed.");
